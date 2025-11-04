@@ -1,8 +1,6 @@
 import pandas as pd
 from pathlib import Path
 
-from param import DataFrame
-
 DATA_DIR = Path("data")
 RAW_DATA_PATH = DATA_DIR / "customers_raw.csv"
 
@@ -21,7 +19,7 @@ def explore_dataframe(df: pd.DataFrame) -> None:
     print()
 
     print("=== Info ===")
-    print(df.info())
+    df.info()
     print()
 
     print("=== Describe (include='all') ===")
@@ -71,6 +69,42 @@ def handle_basic_missing_values(df: pd.DataFrame) -> pd.DataFrame:
     return df_clean
 
 
+def clean_data_types_and_text(df: pd.DataFrame) -> pd.DataFrame:
+    df_clean = df.copy()
+
+    df_clean["age"] = df_clean["age"].astype(str).replace("?", pd.NA).replace("", pd.NA)
+    df_clean["age"] = pd.to_numeric(df_clean["age"], errors="coerce")
+
+    total_spent_str = df_clean["total_spent"].astype(str).str.strip()
+    euro_mask = total_spent_str.str.contains(",", na=False)
+
+    total_spent_str.loc[euro_mask] = (
+        total_spent_str.loc[euro_mask]
+        .str.replace(".", "", regex=False)
+        .str.replace(",", ".", regex=False)
+    )
+    df_clean["total_spent"] = pd.to_numeric(total_spent_str, errors="coerce")
+
+    date_cols = ["signup_date", "last_purchase"]
+    for col in date_cols:
+        df_clean[col] = pd.to_datetime(df_clean[col], errors="coerce")
+
+    text_cols = ["name", "country", "favorite_category"]
+    for col in text_cols:
+        df_clean[col] = df_clean[col].astype(str).str.strip().str.title()
+
+    mapping = {
+        "true": True,
+        "false": False,
+        "yes": True,
+        "no": False,
+        "unknown": None,
+    }
+    df_clean["is_active"] = df_clean["is_active"].astype(str).str.lower().map(mapping)
+
+    return df_clean
+
+
 def main() -> None:
     df = load_raw_data(RAW_DATA_PATH)
 
@@ -84,8 +118,13 @@ def main() -> None:
 
     df = handle_basic_missing_values(df)
 
-    print(">>> Missing values after basic cleaning")
+    df = clean_data_types_and_text(df)
+
+    print(">>> Missing values after cleaning and type normalization")
     summarize_missing_values(df)
+
+    print(">>> Dtypes after cleaning")
+    print(df.dtypes)
 
 
 if __name__ == "__main__":

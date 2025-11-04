@@ -6,7 +6,7 @@ RAW_DATA_PATH = DATA_DIR / "customers_raw.csv"
 
 
 def load_raw_data(path: Path) -> pd.DataFrame:
-    return pd.read_csv(path, encoding="windows-1254")
+    return pd.read_csv(path, encoding="utf-8")
 
 
 def explore_dataframe(df: pd.DataFrame) -> None:

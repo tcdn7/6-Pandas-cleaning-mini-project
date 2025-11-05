@@ -3,6 +3,7 @@ from pathlib import Path
 
 DATA_DIR = Path("data")
 RAW_DATA_PATH = DATA_DIR / "customers_raw.csv"
+CLEAN_DATA_PATH = DATA_DIR / "customers_cleaned.csv"
 
 
 def load_raw_data(path: Path) -> pd.DataFrame:
@@ -105,6 +106,34 @@ def clean_data_types_and_text(df: pd.DataFrame) -> pd.DataFrame:
     return df_clean
 
 
+def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
+    df_fe = df.copy()
+
+    bins = [0, 17, 25, 35, 50, 120]
+    labels = ["<18", "18-25", "26-35", "36-50", "50+"]
+    df_fe["age_group"] = pd.cut(
+        df_fe["age"],
+        bins=bins,
+        labels=labels,
+        right=True,
+        include_lowest=True,
+    )
+
+    df_fe["has_made_purchase"] = df_fe["last_purchase"].notna()
+
+    df_fe["is_high_value_customer"] = df_fe["total_spent"] >= 500
+
+    as_of_date = df_fe["last_purchase"].max()
+    df_fe["customer_tenure_days"] = (as_of_date - df_fe["signup_date"]).dt.days
+
+    return df_fe
+
+
+def save_clean_data(df: pd.DataFrame, path: Path) -> None:
+    df.to_csv(path, index=False)
+    print(f"Saved cleaned data to {path}")
+
+
 def main() -> None:
     df = load_raw_data(RAW_DATA_PATH)
 
@@ -125,6 +154,27 @@ def main() -> None:
 
     print(">>> Dtypes after cleaning")
     print(df.dtypes)
+    print()
+
+    df = engineer_features(df)
+
+    print(">>> Sample with engineered features")
+    print(
+        df[
+            [
+                "customer_id",
+                "age",
+                "age_group",
+                "total_spent",
+                "is_high_value_customer",
+                "has_made_purchase",
+                "customer_tenure_days",
+            ]
+        ].head()
+    )
+    print()
+
+    save_clean_data(df, CLEAN_DATA_PATH)
 
 
 if __name__ == "__main__":

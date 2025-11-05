@@ -1,0 +1,11 @@
+customer_id,name,age,country,signup_date,last_purchase,total_spent,is_active,favorite_category,age_group,has_made_purchase,is_high_value_customer,customer_tenure_days
+1,Ali Yılmaz,25.0,Turkey,2023-01-15,2024-03-10,350.5,True,Electronics,18-25,True,False,420
+2,Maria Rossi,,Italy,2022-11-02,2024-02-20,1200.0,True,Electronics,,True,True,494
+3,John Doe,17.0,Usa,2024-05-01,,89.99,True,Books,<18,False,False,-52
+4,Ayşe K,,Turkey,2021-07-30,2023-12-15,0.0,False,Unknown,,True,False,954
+5,Mehmet Öz,42.0,Turkey,2019-03-12,2024-01-01,560.0,True,Home & Kitchen,36-50,True,True,1825
+6,Jane Smith,29.0,Uk,2020-09-05,2024-03-05,0.0,False,Beauty,26-35,True,False,1282
+7,Luca Bianchi,31.0,Italy,2023-02-18,,799.9,True,Electronics,26-35,False,True,386
+8,John Doe,17.0,Usa,2024-05-01,,89.99,True,Books,<18,False,False,-52
+9,Elif Demir,28.0,Turkey,2020-01-01,2024-02-28,430.75,,Sports,26-35,True,False,1530
+10,Nan,35.0,Germany,2018-06-20,2023-11-11,120.0,False,Other,26-35,True,False,2090
